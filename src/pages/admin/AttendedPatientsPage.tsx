@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import AppointmentAnnexesPanel from "@/components/custom/AppointmentAnnexesPanel";
 import AppointmentStateBadge from "@/components/custom/AppointmentStateBadge";
 import Container from "@/components/partials/Container";
 import { Card } from "@/components/ui/card";
@@ -30,6 +31,7 @@ import {
   Filter,
   IdCard,
   Mail,
+  Paperclip,
   Phone,
   RefreshCw,
   Search,
@@ -648,6 +650,16 @@ const AttendedPatientsPage = () => {
                     </div>
                   ))
                 )}
+              </div>
+            </Card>
+
+            <Card className="p-4 gap-3">
+              <div className="flex items-center gap-2">
+                <Paperclip className="h-4 w-4" />
+                <p className="text-sm font-semibold">Anexos de la cita</p>
+              </div>
+              <div className="border-t pt-3">
+                <AppointmentAnnexesPanel appointmentId={selectedAppointment.id} />
               </div>
             </Card>
           </div>

@@ -1,3 +1,4 @@
+import AppointmentAnnexesPanel from "@/components/custom/AppointmentAnnexesPanel";
 import AppointmentHistoryTimeline from "@/components/custom/AppointmentHistoryTimeline";
 import AppointmentStateBadge from "@/components/custom/AppointmentStateBadge";
 import AppointmentPaymentDialog from "@/components/modals/AppointmentPaymentDialog";
@@ -1057,6 +1058,7 @@ const ShedulesPage = () => {
                 <div className="border-t mt-3 px-4 pt-3">
                   <TabsList className="space-x-2">
                     <TabsTrigger value="notes">Notas</TabsTrigger>
+                    <TabsTrigger value="annexes">Anexos</TabsTrigger>
                     <TabsTrigger value="states">Estados</TabsTrigger>
                   </TabsList>
                 </div>
@@ -1162,6 +1164,16 @@ const ShedulesPage = () => {
                       </p>
                     )}
                   </div>
+                </TabsContent>
+
+                <TabsContent
+                  value="annexes"
+                  className="mt-0 px-4 pt-3 flex-1 min-h-0 overflow-y-auto"
+                >
+                  <AppointmentAnnexesPanel
+                    appointmentId={currentNotesAppointment.id}
+                    canUpload={hasPatient(currentNotesAppointment)}
+                  />
                 </TabsContent>
 
                 <TabsContent
