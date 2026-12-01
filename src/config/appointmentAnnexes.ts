@@ -1,6 +1,5 @@
-// Documentos que acepta el backend como anexo de una cita. Se validan por Content-Type
-// (las imágenes no se aceptan en este endpoint) y un archivo vacío devuelve 400.
-// Extensión -> Content-Type que espera el backend.
+// Archivos que acepta el backend como anexo de una cita: documentos e imágenes. Se validan
+// por Content-Type y un archivo vacío devuelve 400. Extensión -> Content-Type que espera el backend.
 const ANNEX_MIME_BY_EXTENSION: Record<string, string> = {
   pdf: "application/pdf",
   doc: "application/msword",
@@ -8,6 +7,11 @@ const ANNEX_MIME_BY_EXTENSION: Record<string, string> = {
   xls: "application/vnd.ms-excel",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   txt: "text/plain",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  gif: "image/gif",
+  webp: "image/webp",
 };
 
 const ANNEX_ALLOWED_MIME_TYPES = Object.values(ANNEX_MIME_BY_EXTENSION);
@@ -19,7 +23,8 @@ export const ANNEX_ACCEPT = [
 ].join(",");
 
 // Texto para avisar al usuario qué puede adjuntar
-export const ANNEX_TYPES_HINT = "PDF, Word, Excel o texto (.txt)";
+export const ANNEX_TYPES_HINT =
+  "PDF, Word, Excel, texto (.txt) o imágenes (JPG, PNG, GIF, WebP)";
 
 const getExtension = (fileName: string) =>
   fileName.includes(".") ? (fileName.split(".").pop() ?? "").toLowerCase() : "";

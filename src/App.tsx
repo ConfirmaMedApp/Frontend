@@ -18,6 +18,7 @@ import ShedulesPage from "./pages/admin/ShedulesPage";
 import MySchedulesPage from "./pages/admin/MySchedulesPage";
 import AppointmentCheckoutPage from "./pages/admin/AppointmentCheckoutPage";
 import PaymentResultPage from "./pages/public/PaymentResultPage";
+import TeleconsultaPage from "./pages/public/TeleconsultaPage";
 import { ADMIN_ROLE, DOCTOR_ROLE, SECRETARY_ROLE } from "./config/roles";
 
 function App() {
@@ -67,6 +68,14 @@ function App() {
               el paciente llega sin sesión. Va fuera de PublicRoute porque esa ruta saca de
               la página a quien ya tiene sesión, y aquí tienen que poder entrar ambos. */}
           <Route path="/pago/resultado" element={<PaymentResultPage />} />
+
+          {/* Teleconsulta del paciente: llega desde el enlace del correo (sin sesión).
+              Embebe la videollamada de Daily en un iframe y permite adjuntar documentos.
+              El join de Daily (room + token) viaja en el fragmento #join=... del enlace. */}
+          <Route
+            path="/teleconsulta/:appointmentId"
+            element={<TeleconsultaPage />}
+          />
 
           {/* Rutas protegidas */}
           <Route element={<ProtectedRoute />}>

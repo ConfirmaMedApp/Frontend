@@ -2,9 +2,11 @@ import type { UploadAppointmentAnnexesRequest } from "@/interfaces/appointmentsA
 import { appointmentsAnnexesService } from "@/services/appointmentsAnnexesService";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-// El paciente puede subir documentos desde la teleconsulta mientras el doctor tiene la
-// cita abierta; se refresca el listado para que los vea sin tener que recargar
-export const ANNEXES_REFETCH_INTERVAL = 30_000;
+// Durante la teleconsulta, doctor y paciente suben documentos y cada uno debe ver los del
+// otro casi al instante, sin recargar. Se refresca seguido (no 30s) para que el adjunto del
+// otro aparezca "de una". Sigue siendo polling: para push inmediato haría falta WebSockets/SignalR.
+// No refresca con la pestaña en segundo plano (refetchIntervalInBackground: false).
+export const ANNEXES_REFETCH_INTERVAL = 7_000;
 
 // Hook para obtener los anexos (documentos) de una cita
 export const useAppointmentAnnexes = (appointmentId: number) => {
