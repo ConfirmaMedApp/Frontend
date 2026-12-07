@@ -505,6 +505,10 @@ const ShedulesPage = () => {
   ];
   const dayNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
+  // Videollamada embebida en la página: el panel de detalle comparte pantalla con el video,
+  // así que se vuelve más alto y muestra la información de la cita resumida
+  const isCallEmbedded = !!activeCallAppointment && !isCallMinimized;
+
   // Botones de acción de una cita (asignar, videollamada y más acciones). Los usan la fila de la
   // tabla (escritorio) y la tarjeta (móvil). Es una función y no un componente para que el menú
   // abierto no se reinicie en cada render de la página.
@@ -961,7 +965,7 @@ const ShedulesPage = () => {
         </div>
 
         <div className="flex flex-col lg:flex-row gap-4 items-start">
-          {activeCallAppointment && !isCallMinimized ? (
+          {isCallEmbedded ? (
             <Card className="py-3 flex-1 min-w-0 w-full p-4">
               {/* En móvil el detalle no se abre solo al iniciar la llamada (taparía el video):
                   se accede con este botón */}
@@ -1078,7 +1082,16 @@ const ShedulesPage = () => {
           {/* Panel de historial (notas y estados) de la cita seleccionada.
               En móvil el mismo contenido se abre como hoja inferior (ver al final de la página) */}
           {!isMobile && currentNotesAppointment && (
-            <Card className="py-3 w-full lg:w-md shrink-0 flex flex-col max-h-[74vh] sticky top-0">
+            <Card
+              className={cn(
+                "py-3 w-full lg:w-md shrink-0 flex flex-col sticky top-0",
+                // En llamada ocupa el alto visible (descontando la barra de filtros) para que
+                // las notas y los anexos tengan espacio junto al video
+                isCallEmbedded
+                  ? "h-[calc(100dvh-15rem)] min-h-96"
+                  : "max-h-[74vh]",
+              )}
+            >
               <div className="flex items-center justify-between px-4">
                 <div className="flex items-center gap-2">
                   <History className="h-4 w-4" />
@@ -1093,7 +1106,10 @@ const ShedulesPage = () => {
                 </Button>
               </div>
 
-              <AppointmentDetailPanel appointment={currentNotesAppointment} />
+              <AppointmentDetailPanel
+                appointment={currentNotesAppointment}
+                compact={isCallEmbedded}
+              />
             </Card>
           )}
         </div>
@@ -1137,6 +1153,7 @@ const ShedulesPage = () => {
             <AppointmentDetailPanel
               appointment={currentNotesAppointment}
               variant="sheet"
+              compact={isCallEmbedded}
             />
           )}
         </SheetContent>

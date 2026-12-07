@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { Loader2 } from "lucide-react";
+import { ChevronDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import AppointmentAnnexesPanel from "@/components/custom/AppointmentAnnexesPanel";
 import AppointmentHistoryTimeline from "@/components/custom/AppointmentHistoryTimeline";
@@ -27,6 +27,9 @@ type PanelVariant = "card" | "sheet";
 interface AppointmentDetailPanelProps {
   appointment: Appointment;
   variant?: PanelVariant;
+  // Reduce la información de la cita a una línea (expandible) para dejar más espacio a las
+  // pestañas. Se usa durante una videollamada, cuando el panel compite con el video.
+  compact?: boolean;
 }
 
 interface VariantProps {
@@ -109,6 +112,54 @@ const AppointmentInfo = ({ appointment, variant }: VariantProps) => {
         <AppointmentStateBadge appointment={appointment} size="sm" />
       </div>
     </div>
+  );
+};
+
+// Resumen de una línea de la cita; al tocarlo se despliega la información completa
+const InfoSummary = ({
+  appointment,
+  variant,
+  expanded,
+  onToggle,
+}: VariantProps & { expanded: boolean; onToggle: () => void }) => {
+  const doctorName = `${appointment.doctor.name} ${appointment.doctor.lastName}`;
+  const patientName = appointment.patient
+    ? `${appointment.patient.name} ${appointment.patient.lastname}`
+    : "Sin paciente asignado";
+
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={expanded}
+      aria-label={
+        expanded ? "Ocultar información de la cita" : "Ver información de la cita"
+      }
+      className={cn(
+        "mx-4 flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-left transition-colors hover:bg-muted",
+        variant === "card" && "mt-3",
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold">
+          {appointment.startHour} - {appointment.endHour} · {patientName}
+        </span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {doctorName} · {appointment.speciality.name}
+        </span>
+      </span>
+      <AppointmentStateBadge
+        appointment={appointment}
+        size="sm"
+        className="shrink-0"
+      />
+      <ChevronDown
+        className={cn(
+          "size-4 shrink-0 text-muted-foreground transition-transform",
+          expanded && "rotate-180",
+        )}
+      />
+    </button>
   );
 };
 
@@ -206,8 +257,10 @@ const NoteComposer = ({ appointment, variant }: VariantProps) => {
 const AppointmentDetailPanel = ({
   appointment,
   variant = "card",
+  compact = false,
 }: AppointmentDetailPanelProps) => {
   const isSheet = variant === "sheet";
+  const [infoExpanded, setInfoExpanded] = useState(false);
   const { data: notesData, isLoading: isLoadingNotes } = useAppointmentNotes(
     appointment.id,
   );
@@ -216,10 +269,20 @@ const AppointmentDetailPanel = ({
     <div
       className={cn(
         "flex min-h-0 flex-1 flex-col",
-        isSheet ? "gap-3 pt-3" : "gap-4",
+        isSheet ? "gap-3 pt-3" : compact ? "gap-3" : "gap-4",
       )}
     >
-      <AppointmentInfo appointment={appointment} variant={variant} />
+      {compact && (
+        <InfoSummary
+          appointment={appointment}
+          variant={variant}
+          expanded={infoExpanded}
+          onToggle={() => setInfoExpanded((prev) => !prev)}
+        />
+      )}
+      {(!compact || infoExpanded) && (
+        <AppointmentInfo appointment={appointment} variant={variant} />
+      )}
 
       <Tabs defaultValue="notes" className="flex min-h-0 flex-1 flex-col">
         <div className={cn("px-4", !isSheet && "border-t mt-3 pt-3")}>
