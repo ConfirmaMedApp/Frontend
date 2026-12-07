@@ -76,7 +76,8 @@ const Container = ({
           </div>
         )}
       </div>
-      <div className="h-[calc(100vh-10.5rem)] overflow-y-auto remove-scroll">
+      {/* dvh: en móvil 100vh incluye el área tapada por la barra del navegador y corta el final de la lista */}
+      <div className="h-[calc(100dvh-10.5rem)] overflow-y-auto remove-scroll">
         {children}
       </div>
     </div>
