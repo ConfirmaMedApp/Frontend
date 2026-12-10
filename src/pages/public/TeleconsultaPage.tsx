@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import DailyIframe, { type DailyCall } from "@daily-co/daily-js";
 import {
   CheckCircle2,
+  ChevronUp,
   ExternalLink,
   FileText,
   FolderOpen,
@@ -17,7 +18,15 @@ import InlineNotice from "@/components/custom/InlineNotice";
 import VitaLogo from "@/components/custom/VitaLogo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { Spinner } from "@/components/ui/spinner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   useAppointmentAnnexes,
   useUploadAppointmentAnnexes,
@@ -366,6 +375,79 @@ const SharedAnnexes = ({ appointmentId }: { appointmentId: number }) => {
   );
 };
 
+// Panel de documentos para móvil. En pantallas pequeñas el video ocupa el área principal y
+// los documentos viven en una hoja inferior (bottom sheet) que el paciente abre cuando los
+// necesita, sin perder de vista la videollamada. Dentro, un segmentado separa "Enviar" (subir
+// documentos) de "Recibidos" (los documentos de la consulta). El escritorio no usa esto: allí
+// los documentos van en la columna lateral. Comparte el mismo useAppointmentAnnexes que la
+// lista (misma queryKey), así que el contador no agrega peticiones.
+const MobileDocs = ({
+  appointmentId,
+  isCallActive,
+}: {
+  appointmentId: number;
+  isCallActive: boolean;
+}) => {
+  const { data } = useAppointmentAnnexes(appointmentId);
+  const receivedCount = data?.items.length ?? 0;
+
+  return (
+    <Drawer>
+      <DrawerTrigger asChild>
+        <Button variant="outline" className="w-full justify-between">
+          <span className="flex items-center gap-2">
+            <Paperclip className="size-4 text-primary" />
+            Documentos de la consulta
+            {receivedCount > 0 && (
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                {receivedCount}
+              </span>
+            )}
+          </span>
+          <ChevronUp className="size-4 text-muted-foreground" />
+        </Button>
+      </DrawerTrigger>
+
+      <DrawerContent className="max-h-[88vh]">
+        <DrawerHeader className="pb-2 text-left">
+          <DrawerTitle>Documentos</DrawerTitle>
+        </DrawerHeader>
+
+        <Tabs
+          defaultValue="enviar"
+          className="flex min-h-0 flex-1 flex-col px-4 pb-6"
+        >
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+            <TabsTrigger value="enviar" className="border-2 border-transparent">
+              Enviar
+            </TabsTrigger>
+            <TabsTrigger
+              value="recibidos"
+              className="border-2 border-transparent"
+            >
+              Recibidos{receivedCount > 0 ? ` (${receivedCount})` : ""}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="enviar" className="min-h-0 flex-1 overflow-y-auto">
+            <AnnexUploader
+              appointmentId={appointmentId}
+              disabled={!isCallActive}
+            />
+          </TabsContent>
+
+          <TabsContent
+            value="recibidos"
+            className="min-h-0 flex-1 overflow-y-auto"
+          >
+            <SharedAnnexes appointmentId={appointmentId} />
+          </TabsContent>
+        </Tabs>
+      </DrawerContent>
+    </Drawer>
+  );
+};
+
 // Página pública de la teleconsulta del paciente. Llega desde el enlace del correo
 // (sin sesión): embebe la videollamada de Daily y, al lado, permite adjuntar documentos
 // para la cita (solo con la llamada activa) y ver en vivo los documentos de la consulta.
@@ -410,25 +492,32 @@ const TeleconsultaPage = () => {
         </span>
       </header>
 
-      <div
-        className={cn(
-          "grid min-h-0 flex-1 gap-4 p-4",
-          "lg:grid-cols-[1fr_360px]",
-        )}
-      >
-        {/* Videollamada embebida (SDK de Daily) */}
-        <div className="relative min-h-[45vh] overflow-hidden rounded-xl border bg-black lg:min-h-0">
-          <DailyVideoFrame joinUrl={joinUrl!} onActiveChange={setIsCallActive} />
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+        <div className={cn("grid min-h-0 flex-1 gap-4", "lg:grid-cols-[1fr_360px]")}>
+          {/* Videollamada embebida (SDK de Daily) */}
+          <div className="relative min-h-[45vh] overflow-hidden rounded-xl border bg-black lg:min-h-0">
+            <DailyVideoFrame
+              joinUrl={joinUrl!}
+              onActiveChange={setIsCallActive}
+            />
+          </div>
+
+          {/* Escritorio: columna lateral con subir documentos (bloqueado si la llamada
+              no está activa) y la lista en vivo de los documentos. En móvil se oculta;
+              ahí los documentos viven en la hoja inferior (MobileDocs). */}
+          <div className="hidden min-h-0 flex-col gap-4 overflow-y-auto lg:flex">
+            <AnnexUploader
+              appointmentId={appointmentId}
+              disabled={!isCallActive}
+            />
+            <SharedAnnexes appointmentId={appointmentId} />
+          </div>
         </div>
 
-        {/* Columna derecha: subir documentos (bloqueado si la llamada no está activa)
-            y la lista en vivo de los documentos de la consulta. */}
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
-          <AnnexUploader
-            appointmentId={appointmentId}
-            disabled={!isCallActive}
-          />
-          <SharedAnnexes appointmentId={appointmentId} />
+        {/* Móvil: el video ocupa el área principal y los documentos se abren en una hoja
+            inferior, para no perder de vista la videollamada. Oculto en escritorio. */}
+        <div className="lg:hidden">
+          <MobileDocs appointmentId={appointmentId} isCallActive={isCallActive} />
         </div>
       </div>
     </div>
