@@ -466,7 +466,7 @@ const TeleconsultaPage = () => {
 
   if (!isValid) {
     return (
-      <div className="grid h-full w-full place-items-center bg-background p-4">
+      <div className="grid h-dvh w-full place-items-center bg-background p-4">
         <Card className="w-full max-w-md space-y-4 p-6 text-center">
           <VitaLogo
             variant="full"
@@ -483,8 +483,8 @@ const TeleconsultaPage = () => {
   }
 
   return (
-    <div className="flex h-full w-full flex-col bg-background">
-      <header className="flex items-center justify-between gap-3 border-b px-4 py-3">
+    <div className="flex h-dvh w-full flex-col bg-background">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3">
         <VitaLogo variant="full" className="w-32 rounded-md bg-brand-ice" />
         <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
           <Video className="size-4 text-primary" />
@@ -495,7 +495,7 @@ const TeleconsultaPage = () => {
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
         <div className={cn("grid min-h-0 flex-1 gap-4", "lg:grid-cols-[1fr_360px]")}>
           {/* Videollamada embebida (SDK de Daily) */}
-          <div className="relative min-h-[45vh] overflow-hidden rounded-xl border bg-black lg:min-h-0">
+          <div className="relative min-h-[40dvh] overflow-hidden rounded-xl border bg-black lg:min-h-0">
             <DailyVideoFrame
               joinUrl={joinUrl!}
               onActiveChange={setIsCallActive}
